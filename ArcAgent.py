@@ -549,5 +549,19 @@ class ArcAgent:
         right = cols.max()   ##rightmost column
 
         picture = grid[top:bottom + 1, left:right + 1]
-        picture_colors = set(np.unique(picture))
+        colors_in_picture = set(np.unique(picture))
         color_mapping = {}
+
+        # step 3: every 2-cell object is a key pair like [4, 1]: the color that IS in the picture turns into the color that is NOT
+        for n in range(1, count + 1):
+            if n == biggest_object or object_sizes[n - 1] != 2:
+                continue
+            first, second = grid[labels == n]
+            if first in colors_in_picture and second not in colors_in_picture:
+                color_mapping[first] = second
+            elif second in colors_in_picture and first not in colors_in_picture:
+                color_mapping[second] = first
+        result = picture.copy()
+        for old_color, new_color in color_mapping.items():
+            result[picture == old_color] = new_color
+        return result
