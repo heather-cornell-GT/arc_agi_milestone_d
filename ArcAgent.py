@@ -24,7 +24,7 @@ class ArcAgent:
             ##Module 1 = geometry, Module 2 = color maps, Module 3 = cropping
 
             ##milestone C additions
-            "tile", "scale", "mirror_tile", #Module 4: tiling & scaling;  # 62c24649
+            "tile", "scale", "mirror_tile", "mirror_tile_even",#Module 4: tiling & scaling;  # 62c24649
             "sep_and", "sep_or", "sep_xor", "sep_nor",  #Module 6: partition on a divider line, then SEARCH the combination rule (and/or/xor/...) against training
             "sep_nand", "sep_first_only", "sep_last_only",
             "sep_overlay", "sep_fit",
@@ -123,7 +123,7 @@ class ArcAgent:
             modification = rule_name.replace("top_bottom_", "")
             return self.compare_halves(grid, "top_bottom", modification)
 
-        if rule_name in ("tile", "scale", "mirror_tile"):
+        if rule_name in ("tile", "scale", "mirror_tile","mirror_tile_even"):
             return self.resize_grid_by_factor(grid, rule_name)
         if rule_name.startswith("sep_"):
             #print('placeholder for 3428a4f5')
@@ -310,9 +310,10 @@ class ArcAgent:
             pixel_row = []
             for y in range(cols):
                 block = grid
-                if x % 2 == 1:
+                flip = 0 if rule == "mirror_tile_even" else 1  #which tiles get flipped: even or odd to b ablew to solve c48954c1
+                if x % 2 == flip:
                     block = np.flipud(block)
-                if y % 2 == 1:
+                if y % 2 == flip:
                     block = np.fliplr(block)
                 pixel_row.append(block)
             grid_rows.append(np.hstack(pixel_row))
