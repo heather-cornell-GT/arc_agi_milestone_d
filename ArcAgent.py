@@ -27,7 +27,7 @@ class ArcAgent:
             "tile", "scale", "mirror_tile", #Module 4: tiling & scaling;  # 62c24649
             "sep_and", "sep_or", "sep_xor", "sep_nor",  #Module 6: partition on a divider line, then SEARCH the combination rule (and/or/xor/...) against training
             "sep_nand", "sep_first_only", "sep_last_only",
-            "sep_overlay", "sep_fit"
+            "sep_overlay", "sep_fit",
             "shapes_with_holes_4", "shapes_with_holes_8",  #Module 5: connected components, adjacency searched
             "fill_enclosed" #Module 5 (+ Module 8's "reserved placeholder" idea)
 
