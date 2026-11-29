@@ -34,7 +34,8 @@ class ArcAgent:
             #milestone D additions
             "mirror_tile_even",
             "sep_fit",
-            "marker_line"
+            "marker_line",
+            "crop_recolor_by_key"
 
         ]
         self.factor = None   #(rows, cols) scale factor, grabbing from the training pairs so we can rescale later
@@ -139,6 +140,8 @@ class ArcAgent:
             return self.find_shapes_with_holes(grid, int(rule_name[-1]))
         if rule_name == "marker_line":
             return self.marker_line_for_cells_with_the_same_color(grid)
+        if rule_name == "crop_recolor_by_key":
+            return self.crop_biggest_object_and_recolor(grid)
 
         return None
 
@@ -490,17 +493,18 @@ class ArcAgent:
     # MILESTONE D FUNCTIONS
     ###################################
     def marker_line_for_cells_with_the_same_color(self, grid):
-        print(f'np.unique(grid) = {np.unique(grid)}')
+        # print(f'np.unique(grid) = {np.unique(grid)}')
         for color in np.unique(grid):
             color_in_cell = np.argwhere(grid == color)
             if len(color_in_cell) != 2:
                 continue
             (row1, column1), (row2, column2) = color_in_cell
-            print(f'row1: {row1}, column1: {column1}, row2: {row2}, column2: {column2}')
-            print(f'color: {color}')
-            print(f'color_in_cell: {color_in_cell}')
+            # print(f'row1: {row1}, column1: {column1}, row2: {row2}, column2: {column2}')
+            # print(f'color: {color}')
+            # print(f'color_in_cell: {color_in_cell}')
             difference_in_row, difference_in_column = row2 - row1, column2 - column1
-            if difference_in_row != 0 and difference_in_column != 0 :
+            if difference_in_row != 0 and difference_in_column != 0 and abs(difference_in_row) != abs(
+                    difference_in_column):
                 continue
 
             #(+1, -1, or 0)
@@ -522,3 +526,20 @@ class ArcAgent:
         if end < start:
             return -1
         return 0
+
+    def crop_biggest_object_and_recolor(self,grid):
+        ##crop the biggest object and changes its color using a key
+        background = self.background(grid)
+
+        surrounding_pixels = ndimage.generate_binary_structure(2, 2)
+        labels, count = ndimage.label(grid != background, structure=surrounding_pixels)
+        if count < 2:
+            return None
+        print(f'label: {labels}, count: {count}')
+        object_sizes = []
+        for n in range(1, count + 1):
+            object_cells = (labels == n)
+            size = object_cells.sum()
+            object_sizes.append(size)
+
+        color_mapping = {}
