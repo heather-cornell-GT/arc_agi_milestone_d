@@ -24,12 +24,17 @@ class ArcAgent:
             ##Module 1 = geometry, Module 2 = color maps, Module 3 = cropping
 
             ##milestone C additions
-            "tile", "scale", "mirror_tile", "mirror_tile_even",#Module 4: tiling & scaling;  # 62c24649
+            "tile", "scale", "mirror_tile", #Module 4: tiling & scaling;  # 62c24649
             "sep_and", "sep_or", "sep_xor", "sep_nor",  #Module 6: partition on a divider line, then SEARCH the combination rule (and/or/xor/...) against training
             "sep_nand", "sep_first_only", "sep_last_only",
-            "sep_overlay", "sep_fit",
+            "sep_overlay",
             "shapes_with_holes_4", "shapes_with_holes_8",  #Module 5: connected components, adjacency searched
-            "fill_enclosed" #Module 5 (+ Module 8's "reserved placeholder" idea)
+            "fill_enclosed", #Module 5 (+ Module 8's "reserved placeholder" idea)
+
+            #milestone D additions
+            "mirror_tile_even",
+            "sep_fit",
+            "marker_line"
 
         ]
         self.factor = None   #(rows, cols) scale factor, grabbing from the training pairs so we can rescale later
@@ -482,3 +487,11 @@ class ArcAgent:
     ###################################
     # MILESTONE D FUNCTIONS
     ###################################
+    def marker_line_for_cells_with_the_same_color(self, grid):
+        print(f'np.unique(grid) = {np.unique(grid)}')
+        for color in np.unique(grid):
+            color_in_cell = np.argwhere(grid == color)
+            if len(color_in_cell) > 2:
+                continue
+
+        return None
