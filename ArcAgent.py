@@ -541,5 +541,13 @@ class ArcAgent:
             object_cells = (labels == n)
             size = object_cells.sum()
             object_sizes.append(size)
+        biggest_object = object_sizes.index(max(object_sizes)) + 1
+        rows, cols = np.nonzero(labels == biggest_object)
+        top = rows.min()  #highest row the object reaches
+        bottom = rows.max()  #lowest row
+        left = cols.min()  #leftmost column
+        right = cols.max()   ##rightmost column
 
+        picture = grid[top:bottom + 1, left:right + 1]
+        picture_colors = set(np.unique(picture))
         color_mapping = {}
