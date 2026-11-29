@@ -574,3 +574,28 @@ class ArcAgent:
 
         surrounding_pixels = ndimage.generate_binary_structure(2, 2)
         labels, count = ndimage.label(grid != background, structure=surrounding_pixels)
+        pixel_boxes = []
+        for n in range(1, count + 1):
+            rows, cols = np.nonzero(labels == n)
+            pixel_boxes.append((rows.min(), rows.max(), cols.min(), cols.max()))
+
+        result = grid.copy()
+
+        for top_pixel_1, bottom_pixel_1, left_pixel_1, right_pixel_1 in pixel_boxes:
+            for top_pixel_2, bottom_pixel_2, left_pixel_2, right_pixel_2 in pixel_boxes:
+                center_row_1, center_row_2 = (top_pixel_1 + bottom_pixel_1) / 2, (top_pixel_2 + bottom_pixel_2) / 2
+                center_col_1, center_col_2 = (left_pixel_1 + right_pixel_1) / 2, (left_pixel_2 + right_pixel_2) / 2
+
+                #same center row, object 2 to the right to fill the gap between them
+                if center_row_1 == center_row_2 and center_row_1 == int(center_row_1) and right_pixel_1 < left_pixel_2:
+                    row = int(center_row_1)
+                    gap = grid[row, right_pixel_1 + 1:left_pixel_2]
+                    if (gap == background).all():
+                        result[row, right_pixel_1 + 1:left_pixel_2] += 10
+
+                if center_col_1 == center_col_2 and center_col_1 == int(center_col_1) and bottom_pixel_1 < top_pixel_2:
+                    col = int(center_col_1)
+                    gap = grid[bottom_pixel_1 + 1:top_pixel_2, col]
+                    if (gap == background).all():
+                        result[bottom_pixel_1 + 1:top_pixel_2, col] += 10
+        return result
