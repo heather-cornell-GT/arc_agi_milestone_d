@@ -535,7 +535,7 @@ class ArcAgent:
         labels, count = ndimage.label(grid != background, structure=surrounding_pixels)
         if count < 2:
             return None
-        print(f'label: {labels}, count: {count}')
+        #print(f'label: {labels}, count: {count}')
         object_sizes = []
         for n in range(1, count + 1):
             object_cells = (labels == n)
@@ -552,7 +552,7 @@ class ArcAgent:
         colors_in_picture = set(np.unique(picture))
         color_mapping = {}
 
-        # step 3: every 2-cell object is a key pair like [4, 1]: the color that IS in the picture turns into the color that is NOT
+        #every 2-cell object is a key pair like [4, 1]: the color that IS in the picture turns into the color that is NOT
         for n in range(1, count + 1):
             if n == biggest_object or object_sizes[n - 1] != 2:
                 continue
