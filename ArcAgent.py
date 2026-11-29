@@ -610,4 +610,15 @@ class ArcAgent:
         ##same code from the previus 2 functoins
         surrounding_pixels = ndimage.generate_binary_structure(2, 2)
         labels, count = ndimage.label(grid != background, structure=surrounding_pixels)
-        
+
+        result = grid.copy()
+        for n in range(1, count + 1):
+            shape = (labels == n)
+
+            #code from find_shape_with_holes function earlier
+            filled = ndimage.binary_fill_holes(shape)
+            inside = filled & ~shape
+            if not inside.any():
+                continue
+
+            touching = ndimage.binary_dilation(shape, structure=surrounding_pixels)
