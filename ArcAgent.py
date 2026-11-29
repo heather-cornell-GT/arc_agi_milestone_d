@@ -504,8 +504,16 @@ class ArcAgent:
                 continue
 
             #(+1, -1, or 0)
-            row_step = self.direction(row1, row2)
-            col_step = self.direction(column1, column2)
+            row_step = self.direction_of_pixel(row1, row2)
+            col_step = self.direction_of_pixel(column1, column2)
+
+            result = grid.copy()
+            current_row, current_col = row1 + row_step, column1 + col_step  # first cell after the marker
+            while (current_row, current_col) != (row2, column2):
+                result[current_row, current_col] = result[current_row, current_col] + 10
+                current_row = current_row + row_step
+                current_col = current_col + col_step
+            return result
         return None
 
     def direction_of_pixel(self, start, end):
