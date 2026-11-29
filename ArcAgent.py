@@ -36,8 +36,9 @@ class ArcAgent:
             "sep_fit",
             "marker_line",
             "crop_recolor_by_key",
-            "connect_aligned"
-
+            "connect_aligned",
+            "left_right_xor", "top_bottom_xor",
+            "outline_closed"
         ]
         self.factor = None   #(rows, cols) scale factor, grabbing from the training pairs so we can rescale later
 
@@ -145,6 +146,8 @@ class ArcAgent:
             return self.crop_biggest_object_and_recolor(grid)
         if rule_name == "connect_aligned":
             return self.connect_aligned_objects(grid)
+        if rule_name == "outline_closed":
+            return self.outline_closed_shapes_in_grid(grid)
 
         return None
 
@@ -212,6 +215,8 @@ class ArcAgent:
             result = first_filled & second_filled
         elif modification == "or":  #filled in EITHER half
             result = first_filled | second_filled
+        elif modification == "xor":
+            result = first_filled ^ second_filled
         else:  #"nor": filled in NEITHER half
             result = ~(first_filled | second_filled)
         return result.astype(int)
@@ -599,3 +604,10 @@ class ArcAgent:
                     if (gap == background).all():
                         result[bottom_pixel_1 + 1:top_pixel_2, col] += 10
         return result
+
+    def outline_closed_shapes_in_grid(self, grid):
+        background = self.background(grid)
+        ##same code from the previus 2 functoins
+        surrounding_pixels = ndimage.generate_binary_structure(2, 2)
+        labels, count = ndimage.label(grid != background, structure=surrounding_pixels)
+        
