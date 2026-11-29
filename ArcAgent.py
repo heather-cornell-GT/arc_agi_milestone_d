@@ -137,6 +137,8 @@ class ArcAgent:
             return self.fill_enclosed(grid)
         if rule_name.startswith("shapes_with_holes_"):
             return self.find_shapes_with_holes(grid, int(rule_name[-1]))
+        if rule_name == "marker_line":
+            return self.marker_line_for_cells_with_the_same_color(grid)
 
         return None
 
@@ -491,7 +493,24 @@ class ArcAgent:
         print(f'np.unique(grid) = {np.unique(grid)}')
         for color in np.unique(grid):
             color_in_cell = np.argwhere(grid == color)
-            if len(color_in_cell) > 2:
+            if len(color_in_cell) != 2:
+                continue
+            (row1, column1), (row2, column2) = color_in_cell
+            print(f'row1: {row1}, column1: {column1}, row2: {row2}, column2: {column2}')
+            print(f'color: {color}')
+            print(f'color_in_cell: {color_in_cell}')
+            difference_in_row, difference_in_column = row2 - row1, column2 - column1
+            if difference_in_row != 0 and difference_in_column != 0 :
                 continue
 
+            #(+1, -1, or 0)
+            row_step = self.direction(row1, row2)
+            col_step = self.direction(column1, column2)
         return None
+
+    def direction_of_pixel(self, start, end):
+        if end > start:
+            return 1
+        if end < start:
+            return -1
+        return 0
