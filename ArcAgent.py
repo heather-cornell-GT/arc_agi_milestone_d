@@ -35,7 +35,8 @@ class ArcAgent:
             "mirror_tile_even",
             "sep_fit",
             "marker_line",
-            "crop_recolor_by_key"
+            "crop_recolor_by_key",
+            "connect_aligned"
 
         ]
         self.factor = None   #(rows, cols) scale factor, grabbing from the training pairs so we can rescale later
@@ -142,6 +143,8 @@ class ArcAgent:
             return self.marker_line_for_cells_with_the_same_color(grid)
         if rule_name == "crop_recolor_by_key":
             return self.crop_biggest_object_and_recolor(grid)
+        if rule_name == "connect_aligned":
+            return self.connect_aligned_objects(grid)
 
         return None
 
@@ -565,3 +568,9 @@ class ArcAgent:
         for old_color, new_color in color_mapping.items():
             result[picture == old_color] = new_color
         return result
+
+    def connect_aligned_objects(self, grid):
+        background = self.background(grid)
+
+        surrounding_pixels = ndimage.generate_binary_structure(2, 2)
+        labels, count = ndimage.label(grid != background, structure=surrounding_pixels)
